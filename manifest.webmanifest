@@ -1,0 +1,17 @@
+{
+  "name": "EV Vakantieplanner",
+  "short_name": "EV Planner",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2f5f7",
+  "theme_color": "#172d40",
+  "description": "Dynamische laadplanner voor vakantieritten",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
