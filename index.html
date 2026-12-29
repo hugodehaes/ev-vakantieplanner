@@ -2,74 +2,76 @@
 <html lang="nl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#172d40">
-  <meta name="description" content="Dynamische EV-vakantieplanner met laadstations langs je route.">
-  <title>EV Vakantieplanner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#153b35">
+  <title>EV Vakantieplanner – testversie 2</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header>
-  <div class="brand"><div class="bolt">⚡</div><div><strong>EV Vakantieplanner</strong><small>Laad slim onderweg</small></div></div>
-  <span id="netStatus" class="status">Online</span>
-</header>
-<main>
-  <section class="panel route-panel">
-    <h1>Jouw route</h1>
-    <div class="fields">
-      <label>Vertrekpunt<input id="origin" placeholder="Bijv. Zutphen" value="Zutphen"></label>
-      <label>Bestemming<input id="destination" placeholder="Bijv. München"></label>
-    </div>
-    <button id="routeBtn" class="primary">Toon route en laadstations</button>
-    <p class="hint">De route wordt berekend via OpenStreetMap. Tik op een laadstation voor details.</p>
-  </section>
+  <header>
+    <div class="brand-mark">⚡</div>
+    <div><h1>EV Vakantieplanner</h1><p>Testversie 2 · laadadvies vanaf je actuele locatie</p></div>
+  </header>
 
-  <section class="panel controls">
-    <h2>Actuele situatie</h2>
-    <div class="fields two">
-      <label>Resterende actieradius (km)<input id="range" type="number" min="1" max="1200" value="250"></label>
-      <label>Zoekmarge (km)<input id="margin" type="number" min="10" max="150" value="35"></label>
-    </div>
-    <h2>Laadfilters</h2>
-    <div class="fields two">
-      <label>Min. laadvermogen (kW)<input id="power" type="number" min="0" value="200"></label>
-      <label>Min. laadpunten<input id="stalls" type="number" min="1" value="10"></label>
-    </div>
-    <div class="filter-title">Laadnetwerk</div>
-    <div class="checks">
-      <label><input type="checkbox" class="network" value="Fastned" checked> Fastned</label>
-      <label><input type="checkbox" class="network" value="IONITY" checked> IONITY</label>
-      <label><input type="checkbox" class="network" value="Tesla" checked> Tesla</label>
-      <label><input type="checkbox" class="network" value="Allego" checked> Allego</label>
-      <label><input type="checkbox" class="network" value="Shell" checked> Shell</label>
-      <label><input type="checkbox" class="network" value="Other" checked> Overige</label>
-    </div>
-    <div class="checks amenities">
-      <label><input type="checkbox" id="coffee"> Koffie</label>
-      <label><input type="checkbox" id="restaurant"> Restaurant</label>
-      <label><input type="checkbox" id="toilet"> Toilet</label>
-    </div>
-    <button id="applyBtn" class="secondary">Filters toepassen / opnieuw zoeken</button>
-  </section>
+  <main>
+    <section class="panel controls">
+      <h2>Jouw rit</h2>
+      <label for="destination">Bestemming</label>
+      <input id="destination" type="text" placeholder="Bijv. München, Duitsland" autocomplete="street-address">
+      <div class="two">
+        <div>
+          <label for="range">Resterende actieradius (km)</label>
+          <input id="range" type="number" min="1" max="1500" value="300" inputmode="numeric">
+        </div>
+        <div>
+          <label for="minPower">Min. laadvermogen (kW)</label>
+          <input id="minPower" type="number" min="0" max="1000" value="150" inputmode="numeric">
+        </div>
+      </div>
+      <div class="two">
+        <div>
+          <label for="minStalls">Min. laadpunten</label>
+          <input id="minStalls" type="number" min="0" max="200" value="0" inputmode="numeric">
+        </div>
+        <div>
+          <label for="network">Laadnetwerk</label>
+          <select id="network">
+            <option value="all">Alle netwerken</option>
+            <option>Fastned</option><option>IONITY</option><option>Tesla</option>
+            <option>Allego</option><option>Shell Recharge</option><option>EnBW</option>
+            <option>Aral pulse</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+      <p class="hint">Je actuele positie wordt via GPS bepaald. De browser vraagt hiervoor toestemming. GPS werkt via HTTPS.</p>
+      <button id="planBtn" class="primary">◎ Gebruik mijn GPS en plan route</button>
+      <button id="refreshBtn" class="secondary" disabled>↻ GPS opnieuw bepalen en bijwerken</button>
+      <div id="status" class="status" role="status">Vul je bestemming en actieradius in om te beginnen.</div>
+    </section>
 
-  <section class="map-wrap">
-    <div id="map" aria-label="Kaart met route en laadstations"></div>
-    <div class="map-legend"><span class="dot route-dot"></span> Route <span class="dot station-dot"></span> Laadstation</div>
-  </section>
+    <section class="map-panel">
+      <div id="map" aria-label="Kaart met route en aanbevolen laadstations"></div>
+      <div class="map-legend"><span class="legend-route"></span> Route <span class="legend-pin">●</span> Aanbevolen laadstation</div>
+    </section>
 
-  <section class="panel results">
-    <div class="results-head"><h2>Laadadvies langs de route</h2><span id="count" class="count">Nog geen route</span></div>
-    <p id="message" class="hint">Vul een bestemming in en bereken je route.</p>
-    <div id="featured" class="featured"></div>
-    <div class="fineprint">Prototype: laadstationgegevens komen uit OpenStreetMap/Overpass en kunnen onvolledig of verouderd zijn. Live vrije laadpunten, gegarandeerde vermogens en voorzieningen zijn nog niet beschikbaar. Controleer dit bij de aanbieder.</div>
-  </section>
-</main>
-<footer>EV Vakantieplanner · eerste testversie</footer>
+    <section class="results">
+      <div class="results-head"><h2>Laadadvies</h2><span id="resultCount" class="muted">Nog geen route berekend</span></div>
+      <div id="cards" class="cards">
+        <div class="empty">Na het plannen verschijnen hier maximaal drie geschikte laadstations.</div>
+      </div>
+    </section>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js"></script>
+    <section class="note">
+      <strong>Goed om te weten</strong>
+      <p>Deze testversie gebruikt OpenStreetMap voor laadstations en servicegebieden. Vermogen, aantal laadpunten en voorzieningen zijn niet overal ingevuld. Onbekende waarden worden daarom niet automatisch weggefilterd. Live beschikbaarheid van laadpunten wordt niet getoond.</p>
+    </section>
+  </main>
+
+  <footer>EV Vakantieplanner · experimentele testversie 2</footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

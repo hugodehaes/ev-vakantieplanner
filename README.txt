@@ -1,46 +1,29 @@
-# EV Vakantieplanner – eerste testversie
+EV VAKANTIEPLANNER – TESTVERSIE 2
 
-## Wat werkt in deze versie
-- Route invoeren met vertrek- en bestemming.
-- Autoroute tonen op een OpenStreetMap-kaart (OSRM-routering).
-- Laadstations in de buurt van de route ophalen uit OpenStreetMap via Overpass.
-- Filteren op bekende exploitant (Fastned, IONITY, Tesla, Allego, Shell, overige).
-- Filteren op vermogen, aantal laadpunten en voorzieningen voor zover die in OpenStreetMap zijn ingevuld.
-- Drie relevante stations tonen: laatste vóór het doelpunt rond je actieradius, dichtstbijzijnde rond je actieradius en eerstvolgende erna.
-- Station selecteren en Google Maps-navigatie openen.
-- PWA-bestanden en service worker voor installatie op Android.
+INSTALLEREN / PUBLICEREN
+1. Pak dit ZIP-bestand uit.
+2. Upload alle bestanden uit deze map (dus niet de map zelf) naar de hoofdmap van je GitHub-repository.
+3. Commit de wijzigingen. GitHub Pages publiceert daarna de nieuwe versie.
+4. Open de website op je Samsung in Chrome. Vernieuw de pagina volledig.
+5. Als de oude versie blijft verschijnen: Chrome > Instellingen > Site-instellingen > Alle sites > jouw github.io-adres > Opslag wissen. Open daarna de website opnieuw en installeer eventueel opnieuw als app.
 
-## Belangrijke beperkingen
-Dit is een functioneel prototype, geen betrouwbare productie-laadplanner:
-- OpenStreetMap-gegevens zijn niet volledig. Veel stations hebben geen gestructureerde gegevens voor kW, laadpunten of voorzieningen. Bij ingestelde minimumfilters worden stations met onbekende waarden bewust weggelaten.
-- Actuele vrije laadpunten/bezetting is niet beschikbaar via deze databron.
-- De exploitant wordt afgeleid uit OSM-tags en kan ontbreken of onjuist zijn.
-- De routeafstand van laadstations is een benadering langs de routepolyline; de app controleert niet of een station direct bereikbaar is vanaf de rijbaan.
-- Route- en zoekdiensten zijn publieke demo-endpoints met gebruikslimieten; niet geschikt voor grootschalig of gegarandeerd gebruik.
-- De app gebruikt internet voor kaarttegels, geocoding, route en laadstationdata. De offline modus bewaart alleen de app-shell.
-- De kaart gebruikt Leaflet en externe kaarttegels.
+NIEUW IN TESTVERSIE 2
+- GPS bepaalt de actuele startpositie (na toestemming in Chrome).
+- Route wordt berekend vanaf de actuele positie naar de bestemming.
+- Laadstations worden alleen meegenomen als ze maximaal 2 km van de route liggen.
+- Kaart toont maximaal drie aanbevolen laadstations: rond de actieradius, eerder alternatief en volgend alternatief.
+- Vermelding van netwerk, vermogen, aantal laadpunten en ligging bij Raststätte/Autohof/servicegebied als die gegevens in OpenStreetMap staan.
+- Knop om GPS opnieuw te bepalen en advies te verversen.
+- Onbekend laadvermogen of aantal laadpunten wordt niet automatisch uitgesloten.
 
-## Installeren op Samsung Galaxy A52
-Een PWA kan alleen via een HTTPS-webadres worden geïnstalleerd (of localhost voor ontwikkeling). Een ZIP of lokaal HTML-bestand kan niet rechtstreeks als installeerbare PWA werken.
-
-1. Pak de ZIP uit op een computer.
-2. Publiceer de inhoud van deze map op een HTTPS-host, bijvoorbeeld GitHub Pages.
-3. Open de HTTPS-link op de Samsung in Chrome.
-4. Open het Chrome-menu (⋮) en kies **App installeren** of **Toevoegen aan startscherm**.
-5. Start daarna via het nieuwe startschermicoon.
-
-## GitHub Pages in het kort
-1. Maak op GitHub een nieuwe repository, bijvoorbeeld `ev-vakantieplanner`.
-2. Upload alle bestanden uit deze map naar de hoofdmap van de repository.
-3. Ga naar Settings → Pages.
-4. Kies Deploy from a branch, selecteer `main` en `/ (root)`, en sla op.
-5. Open de getoonde `https://...github.io/...`-URL op je telefoon.
-
-## Testadvies
-Begin met bijvoorbeeld:
-- Vertrek: Zutphen
-- Bestemming: Antwerpen
-- Actieradius: 200 km
-- Zoekmarge: 35 km
-
-Zet de minimumwaarden tijdelijk op 0 kW en 1 laadpunt om meer OSM-resultaten te zien. Verhoog daarna de filters. Controleer laadgegevens altijd bij de aanbieder.
+BRONNEN EN BEPERKINGEN
+- Route: OSRM demo-router.
+- Geocoding, laadstations en servicegebieden: OpenStreetMap / Nominatim / Overpass.
+- Externe gratis diensten kunnen traag zijn, limieten hanteren of tijdelijk niet reageren.
+- De 2 km wordt berekend als hemelsbrede afstand tot de berekende route. De werkelijke omrijafstand kan groter zijn.
+- De drie stations zijn aanbevelingen op basis van positie langs de route, niet op basis van live beschikbaarheid.
+- Raststätte/Autohof wordt alleen herkend als de relevante OSM-tags of naam beschikbaar zijn. "Niet vastgesteld" betekent niet dat er geen voorzieningen zijn.
+- Vermogen, laadpunten, openingstijden en voorzieningen zijn in OSM niet overal compleet.
+- GPS werkt alleen als de site via HTTPS wordt geopend en je Chrome toestemming geeft.
+- De routeplanner berekent zelf een autoroute vanaf GPS naar bestemming; hij importeert geen bestaande Google Maps-route.
+- Dit is een prototype en geen gegarandeerde navigatie- of laadservice.
